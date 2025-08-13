@@ -1,35 +1,115 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from "react";
+import reactLogo from "./assets/react.svg";
+import viteLogo from "/vite.svg";
+import "./App.css";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [availableItems, setAvailableItems] = useState([
+    { id: 1, name: "Item 1" },
+    { id: 2, name: "Item 2" },
+    { id: 3, name: "Item 3" },
+  ]);
+
+  const [selectedItems, setSelectedItems] = useState([]);
+
+  const handleDragStart = (e, item) => {
+    e.dataTransfer.setData("itemId", item.id);
+  };
+
+  const handleDrop = (e, bucketType) => {
+    e.preventDefault();
+    const itemId = parseInt(e.dataTransfer.getData("itemId"), 10);
+
+    let draggedItem;
+
+    if (bucketType === "selected") {
+      draggedItem = availableItems.find((item) => item.id === itemId);
+      if (draggedItem) {
+        setAvailableItems(availableItems.filter((item) => item.id !== itemId));
+        setSelectedItems([...selectedItems, draggedItem]);
+      }
+    } else if (bucketType === "available") {
+      draggedItem = selectedItems.find((item) => item.id === itemId);
+      if (draggedItem) {
+        setSelectedItems(selectedItems.filter((item) => item.id !== itemId));
+        setAvailableItems([...availableItems, draggedItem]);
+      }
+    }
+  };
+
+  const allowDrop = (e) => e.preventDefault();
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+    <div
+      style={{ display: "flex", justifyContent: "space-around", padding: 20 }}
+    >
+      {/* Available Items */}
+      <div
+        onDrop={(e) => handleDrop(e, "available")}
+        onDragOver={allowDrop}
+        style={{
+          width: 200,
+          minHeight: 200,
+          padding: 10,
+          border: "2px dashed #aaa",
+          borderRadius: 8,
+          backgroundColor: "#f9f9f9",
+        }}
+      >
+        <h4>Available Items</h4>
+        {availableItems.map((item) => (
+          <div
+            key={item.id}
+            draggable
+            onDragStart={(e) => handleDragStart(e, item)}
+            style={{
+              padding: 8,
+              margin: "4px 0",
+              backgroundColor: "#add8e6",
+              borderRadius: 4,
+              cursor: "grab",
+              textAlign: "center",
+            }}
+          >
+            {item.name}
+          </div>
+        ))}
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
+
+      {/* Selected Items */}
+      <div
+        onDrop={(e) => handleDrop(e, "selected")}
+        onDragOver={allowDrop}
+        style={{
+          width: 200,
+          minHeight: 200,
+          padding: 10,
+          border: "2px dashed #aaa",
+          borderRadius: 8,
+          backgroundColor: "#f0fff0",
+        }}
+      >
+        <h4>Selected Items</h4>
+        {selectedItems.map((item) => (
+          <div
+            key={item.id}
+            draggable
+            onDragStart={(e) => handleDragStart(e, item)}
+            style={{
+              padding: 8,
+              margin: "4px 0",
+              backgroundColor: "#90ee90",
+              borderRadius: 4,
+              cursor: "grab",
+              textAlign: "center",
+            }}
+          >
+            {item.name}
+          </div>
+        ))}
       </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    </div>
+  );
 }
 
-export default App
+export default App;
